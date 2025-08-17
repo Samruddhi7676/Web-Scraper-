@@ -3,46 +3,45 @@ from bs4 import BeautifulSoup
 import csv
 import json
 
-# Fixed website URL (no input needed)
+# Website to scrape
 url = "https://quotes.toscrape.com"
 
 try:
-    # Send HTTP GET request to the website
-    page = requests.get(url)
-    page.raise_for_status()  # Raise error if request failed (404, 500, etc.)
-except requests.exceptions.RequestException as e:
-    print("❌ Error: Invalid URL or network issue.")
-    print(e)
+    # Get the page content
+    response = requests.get(url)
+    response.raise_for_status()  # Check for errors (like 404 or no internet)
+except:
+    print("❌ Could not fetch the website. Please check the URL or your internet.")
     exit()
 
-# Parse the webpage content using BeautifulSoup
-soup = BeautifulSoup(page.text, 'html.parser')
+# Parse the HTML content
+soup = BeautifulSoup(response.text, "html.parser")
 
-# Find all quote blocks on the page
-quotes = soup.find_all('div', class_='quote')
+# Find all quote sections
+quotes = soup.find_all("div", class_="quote")
 
-# List to store extracted data
+# Store quotes and authors here
 data = []
 
-# Loop through each quote block and extract text + author
+# Extract quote text and author
 for q in quotes:
-    text = q.find('span', class_='text').get_text().strip()
-    author = q.find('small', class_='author').get_text().strip()
-    data.append({'quote': text, 'author': author})
+    text = q.find("span", class_="text").get_text()
+    author = q.find("small", class_="author").get_text()
+    data.append({"quote": text, "author": author})
 
-# If we found quotes, save them to CSV and JSON
+# Save data if we found quotes
 if data:
-    # Save to CSV file
-    with open('quotes.csv', 'w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=['quote', 'author'])
+    # Save to CSV
+    with open("quotes.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=["quote", "author"])
         writer.writeheader()
         writer.writerows(data)
-    print("✅ CSV saved as quotes.csv")
+    print("✅ Quotes saved to quotes.csv")
 
-    # Save to JSON file
-    with open('quotes.json', 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    print("✅ JSON saved as quotes.json")
+    # Save to JSON
+    with open("quotes.json", "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=2, ensure_ascii=False)
+    print("✅ Quotes saved to quotes.json")
 
 else:
-    print("⚠️ No data found. The website may not have quotes in the expected format.")
+    print("⚠️ No quotes found on the page.")
